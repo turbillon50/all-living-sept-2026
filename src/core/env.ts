@@ -14,6 +14,17 @@ const schema = z.object({
   RELOADLY_CLIENT_ID: z.string().optional(),
   RELOADLY_CLIENT_SECRET: z.string().optional(),
   RELOADLY_ENV: z.enum(["live", "sandbox"]).default("live"),
+  /** Hospedaje real. `duffel` usa el mismo DUFFEL_ACCESS_TOKEN; `off` deja solo inventario propio y respaldo afiliado. */
+  STAYS_PROVIDER: z.enum(["duffel", "off"]).default("duffel"),
+  VIATOR_API_KEY: z.string().optional(),
+  VIATOR_ENV: z.enum(["production", "sandbox"]).default("production"),
+  /** Publisher de Awin: no es secreto, pero se puede sobreescribir por entorno. */
+  AWIN_PUBLISHER_ID: z.string().default("3147688"),
+  AWIN_MID_EXPEDIA: z.string().optional(),
+  AWIN_MID_HOTELES: z.string().optional(),
+  AWIN_MID_XCARET: z.string().optional(),
+  AWIN_MID_VIATOR: z.string().optional(),
+  AWIN_MID_TEMPTATION: z.string().optional(),
   /** Correos que reciben admin+operator al primer acceso (separados por coma). */
   ADMIN_EMAILS: z.string().optional().transform((v) => (v ?? "").split(",").map((e) => e.trim().toLowerCase()).filter(Boolean)),
   SEED_DEMO: z
