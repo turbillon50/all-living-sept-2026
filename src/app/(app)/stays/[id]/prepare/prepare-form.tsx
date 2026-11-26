@@ -41,7 +41,7 @@ export function PrepareForm({ stayId, defaults }: { stayId: string; defaults: De
       </div>
       <label className="flex flex-col gap-1.5">
         <span className="text-sm font-medium">¿Celebramos algo?</span>
-        <input name="celebration" defaultValue={defaults.celebration} maxLength={200} placeholder="Cumpleaños, aniversario…" className="min-h-12 rounded-[var(--radius-ctl)] bg-surface hairline px-4 text-[15px] placeholder:text-muted" />
+        <input name="celebration" defaultValue={defaults.celebration} maxLength={200} placeholder="Cumpleaños, aniversario…" className="min-h-12 rounded-[var(--radius-ctl)] bg-surface hairline px-4 text-[15px] placeholder:text-text-2" />
       </label>
       {state?.error ? <p role="alert" className="text-sm text-danger">{state.error}</p> : null}
       <Button type="submit" size="lg" loading={pending}>Guardar y avisar a concierge</Button>

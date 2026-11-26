@@ -16,7 +16,7 @@ export function Field({
         aria-invalid={error ? true : undefined}
         aria-describedby={error ? `${id}-err` : hint ? `${id}-hint` : undefined}
         className={cn(
-          "min-h-12 rounded-[var(--radius-ctl)] bg-surface px-4 text-[15px] hairline placeholder:text-muted transition-colors focus:border-focus",
+          "min-h-12 rounded-[var(--radius-ctl)] bg-surface px-4 text-[15px] hairline placeholder:text-text-2 transition-colors focus:border-focus",
           error && "border-danger",
         )}
         {...input}
