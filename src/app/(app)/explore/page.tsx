@@ -22,7 +22,10 @@ const DESTINATIONS = [
 ];
 export const dynamic = "force-dynamic";
 
-export default async function ExplorePage({ searchParams }: { searchParams: Promise<{ destination?: string; checkIn?: string; checkOut?: string; guests?: string }> }) {
+/** Como en vuelos: se compara todo lo recibido pero se presentan 12 a la vez. */
+const PER_PAGE = 12;
+
+export default async function ExplorePage({ searchParams }: { searchParams: Promise<{ destination?: string; checkIn?: string; checkOut?: string; guests?: string; ver?: string }> }) {
   const q = await searchParams;
   const destination = (q.destination ?? "").trim();
   const guests = Math.max(1, Math.min(30, Number(q.guests ?? 2) || 2));
@@ -80,12 +83,20 @@ export default async function ExplorePage({ searchParams }: { searchParams: Prom
       </form>
 
       {hasDates ? <>
-        {hotels.length ? <Section title={`${hotels.length} ${hotels.length === 1 ? "hotel" : "hoteles"} en ${placeLabel}`}>
-          <p className="-mt-1 mb-4 text-sm text-text-2">{formatRange(q.checkIn!, q.checkOut!)} · {Math.min(9, guests)} {Math.min(9, guests) === 1 ? "huésped" : "huéspedes"} · precio total de la estancia, impuestos incluidos según el proveedor.</p>
-          <ul className="grid gap-5 md:grid-cols-2 lg:grid-cols-3">
-            {hotels.map(stay => <li key={stay.id}><StayCard stay={stay} href={stayHref(stay)} /></li>)}
-          </ul>
-        </Section> : <Section title={`Sin hoteles directos en ${placeLabel}`}>
+        {hotels.length ? (() => {
+          const shown = Math.min(hotels.length, Math.max(1, Number(q.ver) || 1) * PER_PAGE);
+          const more = new URLSearchParams({ destination, checkIn: q.checkIn!, checkOut: q.checkOut!, guests: String(guests), ver: String(Math.ceil(shown / PER_PAGE) + 1) });
+          return <Section title={`${hotels.length} ${hotels.length === 1 ? "hotel" : "hoteles"} en ${placeLabel}`}>
+            <p className="-mt-1 mb-4 text-sm text-text-2">{formatRange(q.checkIn!, q.checkOut!)} · {Math.min(9, guests)} {Math.min(9, guests) === 1 ? "huésped" : "huéspedes"} · precio total de la estancia, impuestos incluidos según el proveedor.</p>
+            <ul className="grid gap-5 md:grid-cols-2 lg:grid-cols-3">
+              {hotels.slice(0, shown).map(stay => <li key={stay.id}><StayCard stay={stay} href={stayHref(stay)} /></li>)}
+            </ul>
+            {shown < hotels.length ? <div className="mt-7 text-center">
+              <Link href={`/explore?${more}`} className="press inline-flex min-h-12 items-center rounded-[var(--radius-pill)] bg-surface px-6 text-[15px] font-medium hairline">Ver {Math.min(PER_PAGE, hotels.length - shown)} hoteles más</Link>
+              <p className="mt-2 text-[13px] text-muted">Mostrando {shown} de {hotels.length}, del más barato al más caro.</p>
+            </div> : <p className="mt-6 text-center text-[13px] text-muted">Mostrando los {hotels.length} hoteles disponibles, del más barato al más caro.</p>}
+          </Section>;
+        })() : <Section title={`Sin hoteles directos en ${placeLabel}`}>
           <div className="rounded-[26px] bg-surface p-6 hairline">
             {!place ? <>
               <p className="text-[17px]">No encontramos el destino “{searchFor}”.</p>

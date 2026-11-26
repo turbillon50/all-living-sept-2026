@@ -1,5 +1,5 @@
-import Image from "next/image";
 import { Section } from "@/ui/page";
+import { RemotePhoto } from "@/ui/remote-photo";
 import { Star, ArrowRight } from "@/ui/icons";
 import { money } from "@/core/format";
 import { Segmented } from "@/ui/primitives";
@@ -11,14 +11,9 @@ import { searchExperiences, viatorReady, ViatorUnavailable, type Experience } fr
 function ExperienceCard({ item }: { item: Experience }) {
   return (
     <a href={item.url} target="_blank" rel="sponsored nofollow noopener" className="press group block">
-      <div className="relative overflow-hidden rounded-[var(--radius-card)] bg-sand-200" style={{ aspectRatio: "4/3" }}>
-        {item.photo ? (
-          <Image src={item.photo} alt={item.title} fill unoptimized sizes="(max-width:768px) 50vw, 25vw" className="object-cover transition-transform duration-700 group-hover:scale-[1.035]" />
-        ) : (
-          <div className="flex h-full items-center justify-center text-sm text-muted">Sin fotografía</div>
-        )}
+      <RemotePhoto src={item.photo} alt={item.title} sizes="(max-width:768px) 50vw, 25vw">
         {item.freeCancellation ? <span className="absolute left-3 top-3 rounded-full bg-white/90 px-2.5 py-1 text-[11px] font-medium text-[#07394b] backdrop-blur">Cancelación gratis</span> : null}
-      </div>
+      </RemotePhoto>
       <div className="mt-2.5">
         {item.rating !== null ? (
           <p className="flex items-center gap-1 text-[12px] text-text-2">

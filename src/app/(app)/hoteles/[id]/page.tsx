@@ -1,5 +1,4 @@
 import Link from "next/link";
-import Image from "next/image";
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { Page, Section } from "@/ui/page";
@@ -7,15 +6,19 @@ import { ChevronLeft, Star } from "@/ui/icons";
 import { money, formatRange } from "@/core/format";
 import { AffiliateOptions } from "@/ui/affiliate-options";
 import { anonId } from "@/core/anon-server";
+import { RemotePhoto } from "@/ui/remote-photo";
 import { stayRates, StaysUnavailable, staysReady } from "@/integrations/stays/duffel-stays";
 import { saveStayIntent } from "@/domains/stays/stay-intent";
 import type { StayDetail } from "@/integrations/stays/types";
 
 export const dynamic = "force-dynamic";
 
+/** El layout raíz ya añade "· ALL LIVING": aquí sólo va el nombre de la pantalla. */
 export const metadata: Metadata = {
-  title: "Hotel · All Living",
+  title: "Hotel",
   description: "Habitaciones, tarifas y condiciones del hotel que elegiste.",
+  // Las tarifas caducan en minutos: esta URL no debe quedar indexada.
+  robots: { index: false, follow: true },
 };
 
 type Params = { params: Promise<{ id: string }>; searchParams: Promise<{ checkIn?: string; checkOut?: string; guests?: string; destination?: string; intento?: string }> };
@@ -83,9 +86,7 @@ export default async function HotelPage({ params, searchParams }: Params) {
       {detail.photos.length ? <ul className="mt-6 grid grid-cols-2 gap-2.5 md:grid-cols-4">
         {detail.photos.slice(0, 8).map((photo, i) => (
           <li key={photo} className={i === 0 ? "col-span-2 row-span-2" : undefined}>
-            <div className="relative overflow-hidden rounded-[var(--radius-card)] bg-sand-200" style={{ aspectRatio: i === 0 ? "4/3" : "1/1" }}>
-              <Image src={photo} alt={`${detail.name} — fotografía ${i + 1}`} fill unoptimized sizes={i === 0 ? "(max-width:768px) 100vw, 50vw" : "(max-width:768px) 50vw, 25vw"} className="object-cover" />
-            </div>
+            <RemotePhoto src={photo} alt={`${detail.name} — fotografía ${i + 1}`} ratio={i === 0 ? "4/3" : "1/1"} sizes={i === 0 ? "(max-width:768px) 100vw, 50vw" : "(max-width:768px) 50vw, 25vw"} />
           </li>
         ))}
       </ul> : null}
@@ -99,9 +100,7 @@ export default async function HotelPage({ params, searchParams }: Params) {
           {detail.rooms.map(room => (
             <li key={room.name} className="overflow-hidden rounded-[var(--radius-card)] bg-surface hairline">
               <div className="flex flex-col gap-4 p-4 sm:flex-row md:p-5">
-                {room.photos[0] ? <div className="relative shrink-0 overflow-hidden rounded-[18px] bg-sand-200 sm:w-52" style={{ aspectRatio: "4/3" }}>
-                  <Image src={room.photos[0]} alt={room.name} fill unoptimized sizes="(max-width:640px) 100vw, 208px" className="object-cover" />
-                </div> : null}
+                {room.photos[0] ? <RemotePhoto src={room.photos[0]} alt={room.name} sizes="(max-width:640px) 100vw, 208px" className="shrink-0 rounded-[18px] sm:w-52" rounded={false} /> : null}
                 <div className="min-w-0 flex-1">
                   <h3 className="font-serif text-[20px] leading-tight">{room.name}</h3>
                   {room.beds ? <p className="mt-1 text-sm text-text-2">{room.beds}</p> : null}
