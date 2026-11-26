@@ -135,6 +135,9 @@
 @layer utilities {
   .font-serif { font-family: var(--font-serif); }
   .pb-tabbar { padding-bottom: calc(var(--tabbar-h) + var(--tabbar-gap) + 16px); }
+  /* El gris por defecto del navegador para placeholders queda en ~3.3:1. Un placeholder
+     dice qué se espera en el campo: es texto funcional y debe cumplir AA. */
+  ::placeholder { color: var(--color-text-2); opacity: 1; }
   .pt-safe { padding-top: var(--safe-t); }
   .press {
     transition: transform var(--duration-micro) var(--ease-out), opacity var(--duration-micro) var(--ease-out);

@@ -74,14 +74,14 @@ export default async function ExplorePage({ searchParams }: { searchParams: Prom
         <div className="travel-hero-glow" aria-hidden />
       </section>
       <form action="/explore" className="grid gap-2 rounded-[26px] bg-surface p-3 hairline md:grid-cols-[1.35fr_1fr_1fr_.7fr_auto] md:items-end">
-        <label className="grid gap-1.5"><span className="px-1 text-[11px] font-medium text-muted">Destino</span>
+        <label className="grid gap-1.5"><span className="px-1 text-[11px] font-medium text-text-2">Destino</span>
           {/* Texto libre: acepta cualquier ciudad del mundo, con los tres de casa a un toque. */}
           <input name="destination" type="text" list="al-destinos" defaultValue={destination} placeholder="Cancún, Tulum, Madrid…" autoComplete="off" className="min-h-12 rounded-[16px] bg-bg px-4 text-[15px] outline-none hairline" />
           <datalist id="al-destinos">{HOME_DESTINATIONS.map(d => <option key={d.slug} value={d.name} />)}</datalist>
         </label>
-        <label className="grid gap-1.5"><span className="px-1 text-[11px] font-medium text-muted">Llegada</span><input name="checkIn" type="date" min={today} defaultValue={q.checkIn} required className="min-h-12 rounded-[16px] bg-bg px-4 text-[15px] outline-none hairline"/></label>
-        <label className="grid gap-1.5"><span className="px-1 text-[11px] font-medium text-muted">Salida</span><input name="checkOut" type="date" min={q.checkIn || today} defaultValue={q.checkOut} required className="min-h-12 rounded-[16px] bg-bg px-4 text-[15px] outline-none hairline"/></label>
-        <label className="grid gap-1.5"><span className="px-1 text-[11px] font-medium text-muted">Huéspedes</span><input name="guests" type="number" min="1" max="30" defaultValue={guests} className="min-h-12 rounded-[16px] bg-bg px-4 text-[15px] outline-none hairline"/></label>
+        <label className="grid gap-1.5"><span className="px-1 text-[11px] font-medium text-text-2">Llegada</span><input name="checkIn" type="date" min={today} defaultValue={q.checkIn} required className="min-h-12 rounded-[16px] bg-bg px-4 text-[15px] outline-none hairline"/></label>
+        <label className="grid gap-1.5"><span className="px-1 text-[11px] font-medium text-text-2">Salida</span><input name="checkOut" type="date" min={q.checkIn || today} defaultValue={q.checkOut} required className="min-h-12 rounded-[16px] bg-bg px-4 text-[15px] outline-none hairline"/></label>
+        <label className="grid gap-1.5"><span className="px-1 text-[11px] font-medium text-text-2">Huéspedes</span><input name="guests" type="number" min="1" max="30" defaultValue={guests} className="min-h-12 rounded-[16px] bg-bg px-4 text-[15px] outline-none hairline"/></label>
         <button className="press min-h-12 rounded-[999px] bg-green-950 px-6 text-[15px] font-medium text-ivory">Buscar hoteles</button>
       </form>
 
