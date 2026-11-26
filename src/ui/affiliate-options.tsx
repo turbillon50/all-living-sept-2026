@@ -56,7 +56,7 @@ export function AffiliateOptions({
           </li>
         ))}
       </ul>
-      <p className="mt-3 text-xs text-muted">
+      <p className="mt-3 text-xs text-text-2">
         Enlaces de afiliado: si reservas ahí, All Living puede recibir una comisión. El precio que ves es el del sitio del anunciante.
       </p>
     </section>

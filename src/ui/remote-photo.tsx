@@ -44,7 +44,7 @@ export function RemotePhoto({
           className="object-cover transition-transform duration-700 group-hover:scale-[1.035]"
         />
       ) : (
-        <span className="absolute inset-0 flex items-center justify-center px-3 text-center text-[12px] text-muted">
+        <span className="absolute inset-0 flex items-center justify-center px-3 text-center text-[12px] text-text-2">
           Sin fotografía disponible
         </span>
       )}

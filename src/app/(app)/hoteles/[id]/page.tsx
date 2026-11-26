@@ -121,7 +121,7 @@ export default async function HotelPage({ params, searchParams }: Params) {
                         <div className="flex items-center gap-3">
                           <div className="text-right">
                             <p className="text-[15px] font-medium">{money(rate.nightlyAmount, rate.currency)}</p>
-                            <p className="text-[11px] text-muted">por noche · {money(rate.totalAmount, rate.currency)} total</p>
+                            <p className="text-[11px] text-text-2">por noche · {money(rate.totalAmount, rate.currency)} total</p>
                           </div>
                           <form action={saveStayIntent}>
                             <input type="hidden" name="stayId" value={detail.id} />

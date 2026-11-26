@@ -74,7 +74,7 @@ export async function ExperiencesSection({ destination }: { destination?: string
         <ul className="grid grid-cols-2 gap-4 md:grid-cols-4">
           {items.map((item) => <li key={item.code}><ExperienceCard item={item} /></li>)}
         </ul>
-        <p className="mt-3 text-xs text-muted">Experiencias operadas por terceros y reservadas en Viator. All Living puede recibir una comisión; el precio es el de Viator.</p>
+        <p className="mt-3 text-xs text-text-2">Experiencias operadas por terceros y reservadas en Viator. All Living puede recibir una comisión; el precio es el de Viator.</p>
       </> : <>
         <div className="rounded-[var(--radius-card)] bg-surface p-6 hairline">
           <p className="text-[17px]">{failed ? "No pudimos consultar las experiencias en este momento." : `Todavía no hay actividades publicadas para ${place.name}.`}</p>

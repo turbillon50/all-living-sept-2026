@@ -30,7 +30,8 @@ export function StayCard({ stay, href }: { stay: StayResult; href: string }) {
         {stay.reviewScore !== null ? (
           <span className="absolute left-3 top-3 rounded-full bg-white/90 px-2.5 py-1 text-[11px] font-medium text-[#07394b] backdrop-blur">
             {stay.reviewScore.toFixed(1)} · {scoreLabel(stay.reviewScore)}
-            {stay.reviewCount ? <span className="font-normal text-[#07394b]/65"> ({stay.reviewCount})</span> : null}
+            {/* El conteo iba a 65% de opacidad y quedaba en 4.3:1; a plena tinta cumple AA. */}
+            {stay.reviewCount ? <span className="font-normal"> ({stay.reviewCount})</span> : null}
           </span>
         ) : null}
       </RemotePhoto>
@@ -42,8 +43,9 @@ export function StayCard({ stay, href }: { stay: StayResult; href: string }) {
         </div>
         <div className="shrink-0 text-right">
           <p className="text-[15px] font-medium">{money(stay.nightlyAmount, stay.currency)}</p>
-          <p className="text-[11px] text-muted">por noche</p>
-          <p className="mt-1 text-[11px] text-muted">
+          {/* El precio es información, no adorno: text-2 (#55534d) cumple AA; muted no. */}
+          <p className="text-[11px] text-text-2">por noche</p>
+          <p className="mt-1 text-[11px] text-text-2">
             {money(stay.totalAmount, stay.currency)} · {stay.nights} {stay.nights === 1 ? "noche" : "noches"}
           </p>
         </div>

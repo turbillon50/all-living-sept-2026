@@ -96,8 +96,8 @@ export default async function ExplorePage({ searchParams }: { searchParams: Prom
             </ul>
             {shown < hotels.length ? <div className="mt-7 text-center">
               <Link href={`/explore?${more}`} className="press inline-flex min-h-12 items-center rounded-[var(--radius-pill)] bg-surface px-6 text-[15px] font-medium hairline">Ver {Math.min(PER_PAGE, hotels.length - shown)} hoteles más</Link>
-              <p className="mt-2 text-[13px] text-muted">Mostrando {shown} de {hotels.length}, del más barato al más caro.</p>
-            </div> : <p className="mt-6 text-center text-[13px] text-muted">Mostrando los {hotels.length}, del más barato al más caro.</p>}
+              <p className="mt-2 text-[13px] text-text-2">Mostrando {shown} de {hotels.length}, del más barato al más caro.</p>
+            </div> : <p className="mt-6 text-center text-[13px] text-text-2">Mostrando los {hotels.length}, del más barato al más caro.</p>}
           </Section>;
         })() : <Section title={`Sin hoteles directos en ${placeLabel}`}>
           <div className="rounded-[26px] bg-surface p-6 hairline">
