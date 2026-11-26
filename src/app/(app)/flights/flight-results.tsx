@@ -35,7 +35,7 @@ export function FlightCard({ offer, adults, bestPrice }: { offer: FlightOffer; a
             {segment.passengers?.length ? segment.passengers.map((passenger, index) => <p key={index} className="journey-baggage"><b>Adulto {index + 1}</b>{passenger.cabin_class_marketing_name ? ` · ${passenger.cabin_class_marketing_name}` : ""} · {passenger.baggages?.length ? passenger.baggages.map(bag => bag.type === "checked" ? `${bag.quantity} maleta${bag.quantity === 1 ? " documentada" : "s documentadas"}` : `${bag.quantity} pieza${bag.quantity === 1 ? "" : "s"} ${bag.type === "carry_on" ? "de mano" : "de equipaje"}`).join(" · ") : "Equipaje por confirmar con la aerolínea"}</p>) : <p className="journey-baggage">Equipaje por confirmar con la aerolínea</p>}
           </div></div>
         </div>)}
-      </section>)}<p className="journey-local-note">Precio obtenido al consultar. La disponibilidad y la tarifa pueden cambiar. La compra de boletos estará disponible próximamente.</p>
+      </section>)}<p className="journey-local-note">Precio obtenido al consultar. La disponibilidad y la tarifa pueden cambiar. Por ahora All Living no emite boletos: la compra se hace con la aerolínea.</p>
     </div></details>
   </article>;
 }

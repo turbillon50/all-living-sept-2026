@@ -1,5 +1,6 @@
 import { clerkMiddleware, createRouteMatcher } from "@clerk/nextjs/server";
 import { NextResponse, type NextFetchEvent, type NextRequest } from "next/server";
+import { ANON_COOKIE, newAnonId } from "@/core/anon";
 
 const EVENTS_HOSTS = new Set(["events.alliving.live", "events.localhost"]);
 
@@ -49,6 +50,29 @@ const allLivingMiddleware = clerkMiddleware(async (auth, req) => {
   // Nada más: devolver una respuesta propia aquí anula el handshake de Clerk.
 });
 
+/**
+ * Siembra el id anónimo de atribución de afiliados sin tocar la respuesta de Clerk:
+ * sólo agrega una cookie a la respuesta que ya se decidió. Si algo falla, se devuelve
+ * la respuesta intacta; la atribución es prescindible, el handshake no.
+ */
+async function withAnonId(req: NextRequest, run: () => Response | Promise<Response>): Promise<Response> {
+  const response = await run();
+  try {
+    if (req.cookies.get(ANON_COOKIE)?.value) return response;
+    if (!(response instanceof NextResponse)) return response;
+    response.cookies.set(ANON_COOKIE, newAnonId(), {
+      httpOnly: true,
+      sameSite: "lax",
+      secure: req.nextUrl.protocol === "https:",
+      path: "/",
+      maxAge: 60 * 60 * 24 * 180,
+    });
+  } catch {
+    /* Sin cookie de atribución la app funciona igual. */
+  }
+  return response;
+}
+
 export default function proxy(req: NextRequest, event: NextFetchEvent) {
   if (isEventsHost(req.headers.get("host"))) {
     const pathname = req.nextUrl.pathname;
@@ -64,7 +88,7 @@ export default function proxy(req: NextRequest, event: NextFetchEvent) {
     return NextResponse.redirect(eventsUrl);
   }
 
-  return allLivingMiddleware(req, event);
+  return withAnonId(req, () => allLivingMiddleware(req, event) as Response | Promise<Response>);
 }
 
 export const config = {

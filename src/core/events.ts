@@ -7,6 +7,8 @@ export type DomainEventName =
   | "week.claimed"
   | "week.released"
   | "stay.created"
+  /** Un visitante con sesión pidió reservar un hotel externo. Todavía no hay reserva ni cobro. */
+  | "stay.intent_created"
   | "stay.started"
   | "stay.completed"
   | "guest.invited"

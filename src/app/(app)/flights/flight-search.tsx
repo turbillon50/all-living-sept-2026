@@ -64,7 +64,7 @@ export function FlightSearch({ ready, today }: { ready: boolean; today: string }
         <label><span><Users size={16} aria-hidden />Viajeros</span><select name="adults" aria-label="Adultos" defaultValue="1" disabled={loading}>{Array.from({ length: 9 }, (_, index) => <option key={index} value={index + 1}>{index + 1} adulto{index ? "s" : ""}</option>)}</select></label>
         <label><span>Cabina</span><select name="cabin" aria-label="Cabina" defaultValue="economy" disabled={loading}><option value="economy">Económica</option><option value="premium_economy">Económica premium</option><option value="business">Ejecutiva</option><option value="first">Primera clase</option></select></label>
       </div>
-      <div className="journey-search-bottom"><p>{ready ? "Consulta y compara. La compra de boletos estará disponible próximamente." : "Estamos preparando la búsqueda de vuelos."}</p><button className="journey-search-button" disabled={!ready || loading}>{loading ? "Buscando vuelos…" : "Buscar vuelos"}<ArrowRight size={19} aria-hidden /></button></div>
+      <div className="journey-search-bottom"><p>{ready ? "Tarifas reales de las aerolíneas. Aquí comparas; el boleto se compra con la aerolínea." : "La búsqueda de vuelos no está conectada en este entorno."}</p><button className="journey-search-button" disabled={!ready || loading}>{loading ? "Buscando vuelos…" : "Buscar vuelos"}<ArrowRight size={19} aria-hidden /></button></div>
       {error ? <p role="alert" className="journey-error">{error}</p> : null}
     </form>
     <section ref={resultsRef} className="journey-results" aria-label="Resultados de vuelos" aria-busy={loading}>

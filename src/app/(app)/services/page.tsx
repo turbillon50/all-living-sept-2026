@@ -5,6 +5,8 @@ import { SERVICE_CATEGORIES } from "@/domains/services/categories";
 import { providersByCategory } from "@/domains/services/queries";
 import { Page, Section } from "@/ui/page";
 import { HeroHeader, IconTile, PhotoTile, SearchBar } from "@/ui/primitives";
+import { EmptyState } from "@/ui/empty-state";
+import { ExperiencesSection } from "@/domains/services/experiences-section";
 
 export const dynamic = "force-dynamic";
 
@@ -17,8 +19,8 @@ const TOP = [
 const MORE = [{ slug: "transport", Icon: Car }, { slug: "wellness", Icon: HeartPulse }, { slug: "concierge", Icon: ConciergeBell }];
 
 /** Pantalla 29: Servicios. Buscador, tiles de categoría, destacados con fotografía. */
-export default async function ServicesPage({ searchParams }: { searchParams: Promise<{ stay?: string; q?: string }> }) {
-  const { stay, q } = await searchParams;
+export default async function ServicesPage({ searchParams }: { searchParams: Promise<{ stay?: string; q?: string; experiencias?: string }> }) {
+  const { stay, q, experiencias } = await searchParams;
   const suffix = stay ? `?stay=${stay}` : "";
   const [yachts, chefs, transport, wellness] = await Promise.all([providersByCategory("yachts"), providersByCategory("chefs"), providersByCategory("transport"), providersByCategory("wellness")]);
   const featured = [...yachts, ...chefs, ...transport, ...wellness].filter((p) => !q || p.name.toLowerCase().includes(q.toLowerCase()) || p.category.includes(q.toLowerCase())).slice(0, 6);
@@ -33,14 +35,24 @@ export default async function ServicesPage({ searchParams }: { searchParams: Pro
       </ul>
       <Link href="/tarjetas" className="tapable mt-5 flex items-center gap-4 rounded-2xl bg-surface p-4 hairline">
         <Gift size={26} className="shrink-0" />
-        <span className="min-w-0 flex-1"><strong className="block text-[15px] font-medium">Tarjetas para viajar y regalar</strong><span className="text-[13px] text-text-2">Airbnb, compras y entretenimiento en un solo lugar.</span></span>
+        <span className="min-w-0 flex-1"><strong className="block text-[15px] font-medium">Tarjetas para viajar y regalar</strong><span className="text-[13px] text-text-2">Consulta marcas, valores y condiciones de uso.</span></span>
         <ArrowRight size={18} className="shrink-0" />
       </Link>
-      <Section title="Para vivir el Caribe" action={<Link href="/services/all" className="text-sm text-green-900">Ver todos</Link>}>
+
+      <ExperiencesSection destination={experiencias} />
+
+      {/* Los proveedores propios son inventario nuestro: si no hay, se dice, no se deja una rejilla vacía. */}
+      {featured.length ? <Section title="Proveedores All Living" action={<Link href="/services/all" className="text-sm text-green-900">Ver todos</Link>}>
         <ul className="grid grid-cols-2 gap-4 md:grid-cols-3">
           {featured.map((p) => <li key={p.id}><PhotoTile href={`/providers/${p.slug}${suffix}`} src={p.cover} alt={p.name} title={p.name} subtitle={`${labelOf(p.category)}${p.areas[0] ? ` en ${p.areas[0]}` : ""}`} /></li>)}
         </ul>
-      </Section>
+      </Section> : <Section title="Proveedores All Living">
+        <EmptyState
+          title={q ? `Sin proveedores para “${q}”` : "Estamos sumando proveedores locales"}
+          body={q ? "Prueba con otra palabra o mira las categorías de arriba." : "Yates, chefs, transporte y bienestar verificados en Quintana Roo. Arriba ya puedes reservar tours y actividades reales."}
+          cta={q ? { href: "/services", label: "Ver todo" } : { href: "/pro/onboarding", label: "Quiero ofrecer mis servicios" }}
+        />
+      </Section>}
     </Page>
   );
 }

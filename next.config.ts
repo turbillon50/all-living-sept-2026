@@ -12,6 +12,13 @@ const nextConfig: NextConfig = {
       { protocol: "https", hostname: "images.clerk.dev" },
       { protocol: "https", hostname: "s1.ticketm.net" },
       { protocol: "https", hostname: "s1.ticketmaster.com" },
+      // Fotos de hoteles que entrega Duffel Stays (Booking y Agoda) y logos de Reloadly.
+      { protocol: "https", hostname: "*.bstatic.com" },
+      { protocol: "https", hostname: "*.agoda.net" },
+      { protocol: "https", hostname: "cdn.reloadly.com" },
+      { protocol: "https", hostname: "*.amazonaws.com" },
+      // Fotos de experiencias de Viator.
+      { protocol: "https", hostname: "media-cdn.tripadvisor.com" },
     ],
   },
   headers: async () => [

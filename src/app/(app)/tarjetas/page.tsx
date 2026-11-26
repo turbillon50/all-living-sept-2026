@@ -6,7 +6,7 @@ import "./tarjetas.css";
 import { ArrowRight, Gift, Phone } from "@/ui/icons";
 import { Segmented } from "@/ui/primitives";
 import { catalogInput, countryName, type CatalogItem } from "@/integrations/reloadly/catalog";
-import { getCatalog, getCountries, reloadlyReady } from "@/integrations/reloadly/provider";
+import { failureOf, getCatalog, getCountries, reloadlyReady, type ReloadlyFailure } from "@/integrations/reloadly/provider";
 
 export const dynamic = "force-dynamic";
 
@@ -25,12 +25,12 @@ export default async function GiftCardsPage({ searchParams }: { searchParams: Pr
   const href = (kind = input.kind, page = 1) => `/tarjetas?${new URLSearchParams({ kind, country: input.country, page: String(page) })}`;
   let countries: Awaited<ReturnType<typeof getCountries>> = [];
   let catalog: Awaited<ReturnType<typeof getCatalog>> | null = null;
-  let error = false;
+  let failure: ReloadlyFailure | null = reloadlyReady() ? null : { kind: "credentials", status: 503, detail: "Sin RELOADLY_CLIENT_ID / RELOADLY_CLIENT_SECRET" };
   if (reloadlyReady()) {
     const result = await Promise.allSettled([getCountries(), getCatalog(input)]);
     if (result[0].status === "fulfilled") countries = result[0].value;
     if (result[1].status === "fulfilled") catalog = result[1].value;
-    else error = true;
+    else failure = failureOf(result[1].reason);
   }
   if (!countries.some(c => c.code === input.country)) countries = [{ code: input.country, name: countryName(input.country) }, ...countries];
   const priority = (item: CatalogItem) => /airbnb/i.test(item.name) ? 0 : /hotels|global hotel|airalo/i.test(item.name) ? 1 : /amazon/i.test(item.name) ? 2 : /google play/i.test(item.name) ? 3 : 10;
@@ -38,11 +38,12 @@ export default async function GiftCardsPage({ searchParams }: { searchParams: Pr
   const brands = [/airbnb/i, /amazon/i, /google play/i].flatMap(name => { const item = items.find(item => item.logo && name.test(item.name)); return item ? [item] : []; });
   return <Page wide className="md:pb-28">
     <TravelTabs current="gifts" />
-    <header className="gift-hero"><div><p className="gift-eyebrow">ALL LIVING · TARJETAS Y REGALOS</p><h1>{input.kind === "giftcards" ? <>Un regalo.<br />Mil formas de vivirlo.</> : <>Tiempo aire,<br />a donde vayas.</>}</h1><p>{input.kind === "giftcards" ? "Viajes, compras y entretenimiento. Descubre tarjetas de tus marcas favoritas para ti o para regalar." : "Encuentra tu operador y explora las opciones de tiempo aire y datos."}</p></div>
+    <header className="gift-hero"><div><p className="gift-eyebrow">ALL LIVING · TARJETAS Y REGALOS</p><h1>{input.kind === "giftcards" ? <>Un regalo.<br />Mil formas de vivirlo.</> : <>Tiempo aire,<br />a donde vayas.</>}</h1><p>{!catalog ? "El catálogo de tarjetas no está disponible ahora mismo. Abajo te decimos por qué." : input.kind === "giftcards" ? "Viajes, compras y entretenimiento. Descubre tarjetas de tus marcas favoritas para ti o para regalar." : "Encuentra tu operador y explora las opciones de tiempo aire y datos."}</p></div>
       {input.kind === "giftcards" && brands.length ? <div className="gift-brand-fan" aria-label="Marcas en el catálogo">{brands.map(item => <a href={`#gift-${item.id}`} key={item.id}><Image src={item.logo!} alt="" width={190} height={110} unoptimized /><span>{item.name}</span></a>)}</div> : <Gift className="gift-hero-icon" size={94} aria-hidden />}
     </header>
-    <div className="grid gap-6 lg:grid-cols-[240px_minmax(0,1fr)] lg:gap-10">
-      <aside className="space-y-5 lg:sticky lg:top-24 lg:self-start">
+    <div className={catalog ? "grid gap-6 lg:grid-cols-[240px_minmax(0,1fr)] lg:gap-10" : "max-w-2xl"}>
+      {/* Sin catálogo la columna lateral queda vacía: no se renderiza para no dejar un hueco. */}
+      {catalog ? <aside className="space-y-5 lg:sticky lg:top-24 lg:self-start">
         <form action="/tarjetas" className="space-y-3">
           <input type="hidden" name="kind" value={input.kind} />
           <label className="block text-sm font-medium" htmlFor="country">País de uso</label>
@@ -51,15 +52,22 @@ export default async function GiftCardsPage({ searchParams }: { searchParams: Pr
           </select>
           <button className="tapable flex min-h-11 w-full items-center justify-center gap-2 rounded-full bg-ink px-4 text-sm text-ivory">Ver catálogo<ArrowRight size={16} /></button>
         </form>
-        <p className="text-[13px] leading-relaxed text-text-2">{input.kind === "giftcards" ? "Explora marcas, valores y condiciones de uso. La compra y entrega de tarjetas estará disponible próximamente." : "Explora operadores y opciones disponibles. El envío de recargas estará disponible próximamente."}</p>
-        {catalog?.mode === "sandbox" ? <p className="text-sm font-medium">Catálogo de pruebas</p> : null}
-      </aside>
+        <p className="text-[13px] leading-relaxed text-text-2">{input.kind === "giftcards" ? "Aquí consultas marcas, valores y condiciones de uso. Por ahora All Living no vende ni entrega las tarjetas: es un catálogo para comparar." : "Aquí consultas operadores y sus opciones. Por ahora All Living no envía recargas: es un catálogo para comparar."}</p>
+        {catalog.mode === "sandbox" ? <p className="text-sm font-medium">Catálogo de pruebas</p> : null}
+      </aside> : null}
       <section className="min-w-0">
-        <Segmented current={input.kind} items={[{key:"giftcards",label:"Tarjetas de regalo",href:href("giftcards")},{key:"topups",label:"Tiempo aire",href:href("topups")}]} />
+        {catalog ? <Segmented current={input.kind} items={[{key:"giftcards",label:"Tarjetas de regalo",href:href("giftcards")},{key:"topups",label:"Tiempo aire",href:href("topups")}]} /> : null}
         {catalog ? <p className="my-5 text-[13px] text-text-2">{catalog.total} {input.kind === "topups" ? "operadores" : "productos"} en el catálogo para {countryName(input.country)}</p> : null}
         {!catalog ? <div role="status" className="mt-6 rounded-2xl bg-surface p-6 hairline">
-          <h2 className="text-lg">{error ? "No pudimos cargar el catálogo." : "El catálogo estará disponible pronto."}</h2>
-          {error ? <Link href={href()} className="mt-3 inline-block text-sm underline">Volver a consultar</Link> : null}
+          {failure?.kind === "credentials" ? <>
+            <h2 className="text-lg">El catálogo de tarjetas está desconectado.</h2>
+            <p className="mt-2 max-w-prose text-sm text-text-2">Nuestro proveedor de tarjetas de regalo (Reloadly) está rechazando las credenciales de All Living, así que no podemos mostrarte marcas ni valores reales. Preferimos decírtelo en lugar de enseñarte un catálogo inventado. Ya está reportado y lo reconectamos en cuanto tengamos llaves nuevas.</p>
+          </> : <>
+            <h2 className="text-lg">No pudimos cargar el catálogo.</h2>
+            <p className="mt-2 max-w-prose text-sm text-text-2">El proveedor no respondió a tiempo. Vuelve a consultar en un momento.</p>
+            <Link href={href()} className="tapable mt-4 inline-flex min-h-11 items-center rounded-full bg-ink px-5 text-sm text-ivory">Volver a consultar</Link>
+          </>}
+          <p className="mt-4 text-[13px] text-text-2">Mientras tanto, <Link href="/flights" className="underline">busca vuelos</Link> o <Link href="/explore" className="underline">explora hospedaje</Link>: esos sí están en vivo.</p>
         </div> : catalog.items.length === 0 ? <p className="py-10 text-text-2">No encontramos productos para esta selección. Prueba con otro país.</p> :
           <ul className="grid items-start gap-3 sm:grid-cols-2 xl:grid-cols-3">
             {items.map(item => <li key={item.id} id={`gift-${item.id}`} className="gift-catalog-item">

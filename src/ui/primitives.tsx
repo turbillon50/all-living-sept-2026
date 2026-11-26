@@ -93,7 +93,7 @@ export function SearchBar({ placeholder, name = "q", action, defaultValue, class
   return (
     <form action={action} className={cn("relative", className)} role="search">
       <svg aria-hidden viewBox="0 0 24 24" className="pointer-events-none absolute left-4 top-1/2 size-[18px] -translate-y-1/2 text-muted" fill="none" stroke="currentColor" strokeWidth="1.8"><circle cx="11" cy="11" r="7" /><path d="m20 20-3.5-3.5" strokeLinecap="round" /></svg>
-      <input type="search" name={name} defaultValue={defaultValue} placeholder={placeholder} aria-label={placeholder} className="min-h-12 w-full rounded-[var(--radius-pill)] bg-surface hairline pl-11 pr-4 text-[15px] placeholder:text-muted" />
+      <input type="search" name={name} defaultValue={defaultValue} placeholder={placeholder} aria-label={placeholder} className="min-h-12 w-full rounded-[var(--radius-pill)] bg-surface hairline pl-11 pr-4 text-[15px] placeholder:text-text-2" />
     </form>
   );
 }
