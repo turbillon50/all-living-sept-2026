@@ -41,20 +41,20 @@ export default async function GiftCardsPage({ searchParams }: { searchParams: Pr
     <header className="gift-hero"><div><p className="gift-eyebrow">ALL LIVING · TARJETAS Y REGALOS</p><h1>{input.kind === "giftcards" ? <>Un regalo.<br />Mil formas de vivirlo.</> : <>Tiempo aire,<br />a donde vayas.</>}</h1><p>{!catalog ? "El catálogo de tarjetas no está disponible ahora mismo. Abajo te decimos por qué." : input.kind === "giftcards" ? "Viajes, compras y entretenimiento. Descubre tarjetas de tus marcas favoritas para ti o para regalar." : "Encuentra tu operador y explora las opciones de tiempo aire y datos."}</p></div>
       {input.kind === "giftcards" && brands.length ? <div className="gift-brand-fan" aria-label="Marcas en el catálogo">{brands.map(item => <a href={`#gift-${item.id}`} key={item.id}><Image src={item.logo!} alt="" width={190} height={110} unoptimized /><span>{item.name}</span></a>)}</div> : <Gift className="gift-hero-icon" size={94} aria-hidden />}
     </header>
-    <div className="grid gap-6 lg:grid-cols-[240px_minmax(0,1fr)] lg:gap-10">
-      <aside className="space-y-5 lg:sticky lg:top-24 lg:self-start">
-        {/* Sin catálogo el selector de país no haría nada: no se muestra un control muerto. */}
-        {catalog ? <form action="/tarjetas" className="space-y-3">
+    <div className={catalog ? "grid gap-6 lg:grid-cols-[240px_minmax(0,1fr)] lg:gap-10" : "max-w-2xl"}>
+      {/* Sin catálogo la columna lateral queda vacía: no se renderiza para no dejar un hueco. */}
+      {catalog ? <aside className="space-y-5 lg:sticky lg:top-24 lg:self-start">
+        <form action="/tarjetas" className="space-y-3">
           <input type="hidden" name="kind" value={input.kind} />
           <label className="block text-sm font-medium" htmlFor="country">País de uso</label>
           <select id="country" name="country" defaultValue={input.country} className="min-h-12 w-full rounded-2xl bg-surface px-3 hairline">
             {countries.map(c => <option key={c.code} value={c.code}>{c.name}</option>)}
           </select>
           <button className="tapable flex min-h-11 w-full items-center justify-center gap-2 rounded-full bg-ink px-4 text-sm text-ivory">Ver catálogo<ArrowRight size={16} /></button>
-        </form> : null}
-        {catalog ? <p className="text-[13px] leading-relaxed text-text-2">{input.kind === "giftcards" ? "Aquí consultas marcas, valores y condiciones de uso. Por ahora All Living no vende ni entrega las tarjetas: es un catálogo para comparar." : "Aquí consultas operadores y sus opciones. Por ahora All Living no envía recargas: es un catálogo para comparar."}</p> : null}
-        {catalog?.mode === "sandbox" ? <p className="text-sm font-medium">Catálogo de pruebas</p> : null}
-      </aside>
+        </form>
+        <p className="text-[13px] leading-relaxed text-text-2">{input.kind === "giftcards" ? "Aquí consultas marcas, valores y condiciones de uso. Por ahora All Living no vende ni entrega las tarjetas: es un catálogo para comparar." : "Aquí consultas operadores y sus opciones. Por ahora All Living no envía recargas: es un catálogo para comparar."}</p>
+        {catalog.mode === "sandbox" ? <p className="text-sm font-medium">Catálogo de pruebas</p> : null}
+      </aside> : null}
       <section className="min-w-0">
         {catalog ? <Segmented current={input.kind} items={[{key:"giftcards",label:"Tarjetas de regalo",href:href("giftcards")},{key:"topups",label:"Tiempo aire",href:href("topups")}]} /> : null}
         {catalog ? <p className="my-5 text-[13px] text-text-2">{catalog.total} {input.kind === "topups" ? "operadores" : "productos"} en el catálogo para {countryName(input.country)}</p> : null}

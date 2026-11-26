@@ -91,14 +91,28 @@ export function boardLabel(value: unknown): string | null {
   return BOARD_LABELS[key] ?? key.replace(/_/g, " ");
 }
 
-function bedLabel(value: unknown): string | null {
+/** Duffel manda el tipo de cama en inglés; la app es en español de México. */
+const BED_LABELS: Record<string, [string, string]> = {
+  single: ["cama individual", "camas individuales"],
+  twin: ["cama individual", "camas individuales"],
+  double: ["cama matrimonial", "camas matrimoniales"],
+  queen: ["cama queen size", "camas queen size"],
+  king: ["cama king size", "camas king size"],
+  sofa_bed: ["sofá cama", "sofás cama"],
+  bunk: ["litera", "literas"],
+  full: ["cama matrimonial", "camas matrimoniales"],
+};
+
+export function bedLabel(value: unknown): string | null {
   const beds = list(value)
     .map((bed) => {
       const item = record(bed);
       const type = text(item.type);
       const n = count(item.count) ?? 1;
       if (!type) return null;
-      return `${n} ${type.replace(/_/g, " ")}`;
+      const known = BED_LABELS[type.trim().toLowerCase()];
+      // Un tipo que no conocemos se muestra tal cual, no se inventa una traducción.
+      return `${n} ${known ? known[n === 1 ? 0 : 1] : type.replace(/_/g, " ")}`;
     })
     .filter((label): label is string => label !== null);
   return beds.length ? beds.join(" · ") : null;

@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { amount, boardLabel, nightsBetween, normalizeDetail, normalizeRate, normalizeResult, normalizeRoom, photoUrls, reviewScore, stars } from "../normalize";
+import { amount, bedLabel, boardLabel, nightsBetween, normalizeDetail, normalizeRate, normalizeResult, normalizeRoom, photoUrls, reviewScore, stars } from "../normalize";
 
 /** Recorte real de la respuesta de `POST /stays/search` (token de prueba, Cancún). */
 const result = {
@@ -173,7 +173,17 @@ describe("tarifas de habitación", () => {
   it("ordena las tarifas de la habitación de menor a mayor precio", () => {
     const room = normalizeRoom({ name: "Junior Suite", beds: [{ type: "king", count: 1 }], photos: [], rates: [rate, { ...rate, id: "rat_barata", total_amount: "2000.00" }] }, 3)!;
     expect(room.rates.map((r) => r.id)).toEqual(["rat_barata", "rat_0000ABC"]);
-    expect(room.beds).toBe("1 king");
+    expect(room.beds).toBe("1 cama king size");
+  });
+
+  it("dice las camas en español y concuerda el plural", () => {
+    expect(bedLabel([{ type: "king", count: 1 }])).toBe("1 cama king size");
+    expect(bedLabel([{ type: "double", count: 2 }])).toBe("2 camas matrimoniales");
+    expect(bedLabel([{ type: "single", count: 1 }, { type: "sofa_bed", count: 1 }])).toBe("1 cama individual · 1 sofá cama");
+    // Un tipo desconocido se muestra tal cual, sin inventar traducción.
+    expect(bedLabel([{ type: "water_bed", count: 1 }])).toBe("1 water bed");
+    expect(bedLabel([])).toBeNull();
+    expect(bedLabel(undefined)).toBeNull();
   });
 
   it("descarta una habitación sin nombre o sin ninguna tarifa válida", () => {
